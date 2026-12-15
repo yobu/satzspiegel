@@ -60,9 +60,9 @@ Verification is visual: render `sample.md`, serve the repo root, and screenshot 
 
 **Cascade layers.** `satzspiegel.css` declares `md.tokens … md.code-fallback, md.layout, md.print`; the code module adds `md.code`, which is appended after `md.print` and so wins over the fallback. Host styles outside any layer beat everything.
 
-**The measure is padding on the container, not `max-width` on children.** `ch` resolves against each element's own font size, so a per-child cap gives one left edge per type size. Blocks that may break out (`figure`, `.md-table-scroll`, `.md-code`, `pre`, `.sourceCode`) take a negative inline margin under a container query. In Patina's grid mode they stay in column 1 instead.
+**The measure is padding on the container, not `max-width` on children.** `ch` resolves against each element's own font size, so a per-child cap gives one left edge per type size. Code, tables and figures stay on that edge too: a page has one left edge. Only a block given `md-bleed` takes a negative inline margin, under a container query, clamped to the margin that is really there so it never runs off the page. (Until December 2026 code and tables bled 5rem both ways, which cut them off between about 992 and 1044 px.)
 
-**Rhythm.** `--md-rhythm` is one line of leading; every vertical space is a multiple of it. New spacing must be expressed in it.
+**Rhythm.** `--md-rhythm` is one line of leading; every vertical space is a multiple of it. New spacing must be expressed in it. Space is owned by the top margin: `.md > *` has no bottom margin, so no browser default leaks through the collapse. The heading order is a body h1 (a part) 4R above, h2 2R, h3 1.5R, any heading to its text 0.5R; a rule takes 1R either side and the heading after it 1R. Code lines and table rows are 0.75R, four to three text lines.
 
 **Pandoc markup the component layer catches.** Footnote refs are `a.footnote-ref > sup`; the notes section is `section.footnotes` opening with an `hr` that is hidden; task lists put the checkbox inside `label`, and loose lists inside `p > label`; alerts are `div.note` with `div.title`; tables carry `style="text-align: right"`; code is `div.sourceCode > pre > code > span` per line with an anchor per line, and `numberLines` adds `pre.numberSource`. The line spans stay inline because Pandoc separates them with newlines; only the hand-authored `.md-code--numbered .md-line` markup, which has no newlines, is display block. The GFM shapes (remark, markdown-it) are supported alongside.
 
@@ -76,7 +76,7 @@ Verification is visual: render `sample.md`, serve the repo root, and screenshot 
 - Rules are hairlines and horizontal. No vertical rules in tables, no four-sided boxes, no filled cards. Code blocks sit between two rules.
 - Three heading sizes; h4 to h6 differ by weight, italic and small caps.
 - Bold is 650. Six syntax roles, one forme. Every text colour at least 4.5:1 on its paper; recompute with a contrast script before changing an ink value.
-- Opt-in classes exist so the default stays quiet: `md--indent`, `md--justified`, `md--tinted-alerts`, `md--nocode`, `md-table--*`, `md-ol-nested`, `md-dl-columns`, `md-pull`, `md-runin`, `md-code--numbered`, `md-code--wrap`.
+- Opt-in classes exist so the default stays quiet: `md--indent`, `md--justified`, `md--tinted-alerts`, `md--nocode`, `md-table--*`, `md-ol-nested`, `md-dl-columns`, `md-pull`, `md-runin`, `md-code--numbered`, `md-code--wrap`, `md-bleed`.
 
 ## Publishing
 

@@ -537,6 +537,15 @@ borrow.
 The mistake is worth documenting because it is invisible in a single-element
 test and only appears once a real document with mixed sizes runs through.
 
+*Revised December 2026.* The breakout is gone. A review measured it: the guard
+was a fixed width while the margin is fluid, so between about 992 and 1044 px
+the margin was narrower than the bleed and code started off the page; the
+review sidebar switched it on and off with the window; and on a 93ch measure
+the material it widened (code of 40 to 60 characters) never needed the room.
+It added a second left edge for nothing. Code, tables and figures now stay on
+the text edge; only an explicit `md-bleed` block borrows from the margin, and
+never more than the margin holds.
+
 ## 4.3 Component inventory
 
 Every element a Markdown pipeline can emit, and the decision made for each.

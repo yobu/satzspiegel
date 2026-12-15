@@ -152,13 +152,18 @@
     padding-inline: max(2ch, calc((100% - var(--md-measure)) / 2));
   }
 
-  /* Blocks that may break out of the column, when there is a margin to take. */
+  /* One left edge. Code, tables and figures sit on the type area; only a
+     block marked md-bleed leaves it, and never by more than the margin that
+     is really there, so it cannot run off the page. */
   @container md-host (min-width: 62rem) {
-    .md > :is(.md-bleed, figure, .md-table-scroll, .md-code, pre, .sourceCode) {
-      margin-inline: calc(var(--md-bleed) * -1);
+    .md > .md-bleed {
+      margin-inline: calc(min(var(--md-bleed), max(0px, (100cqi - var(--md-measure)) / 2 - 2ch)) * -1);
     }
   }
 
+  /* One owner of vertical space: the space above each block. No browser
+     margin below a block leaks through the collapse. */
+  .md > * { margin-block-end: 0; }
   .md > * + * { margin-block-start: var(--md-space-block); }
   .md > :first-child { margin-block-start: 0; }
   .md > :last-child  { margin-block-end: 0; }
@@ -235,6 +240,13 @@
   .md > h2 { margin-block-start: var(--md-space-section); font-size: var(--md-h2); }
   .md > h3 { margin-block-start: calc(var(--md-rhythm) * 1.5); font-size: var(--md-h3); }
 
+  /* An h1 after the opening is a part: more space above it than any section,
+     and its first section follows at one line. */
+  .md > :not(.runhead, header) + h1 { margin-block-start: calc(var(--md-rhythm) * 4); }
+  .md > h1 + h2 { margin-block-start: var(--md-rhythm); }
+  /* A rule already marks the break; the heading after it needs no more. */
+  .md > hr + :is(h2, h3) { margin-block-start: var(--md-rhythm); }
+
   .md h4 { font-size: var(--md-h4); font-weight: 650; letter-spacing: 0; }
   .md h5 { font-size: var(--md-h5); font-weight: 400; font-style: italic; letter-spacing: 0; }
   .md h6 {
@@ -271,8 +283,10 @@
   }
 
   /* Run-in heading: add class md-runin to an h4 to fold it into the next paragraph. */
-  .md h4.md-runin { display: inline; float: left; margin-block: 0; margin-inline-end: 0.6ch; }
-  .md h4.md-runin + p { display: block; }
+  /* A float's margin does not collapse, so the heading and its paragraph
+     each take the paragraph space and start on the same line. */
+  .md h4.md-runin { display: inline; float: left; margin-block: var(--md-rhythm) 0; margin-inline-end: 0.6ch; }
+  .md h4.md-runin + p { display: block; margin-block-start: var(--md-rhythm); }
   .md h4.md-runin::after { content: "."; }
 
   /* Anchor links, revealed on hover or focus only */
@@ -355,7 +369,7 @@
 
   /* Rule: a typographic pause, not a border across the measure. Patina sets a
      short centred hairline (Spectral carries no ornament); Archive a full one. */
-  .md hr { border: 0; margin-block: var(--md-space-section); height: auto; text-align: center; }
+  .md hr { border: 0; margin-block: var(--md-rhythm); height: auto; text-align: center; }
   .md hr::before {
     content: ""; display: inline-block; inline-size: 5ch; vertical-align: middle;
     border-block-start: var(--md-hairline) solid var(--md-ink-faint);
@@ -450,7 +464,8 @@
 
   .md table {
     inline-size: 100%; border-collapse: collapse;
-    font-size: 0.94em; line-height: 1.4;
+    /* Rows on the text's register: four table lines to three text lines. */
+    font-size: 0.94em; line-height: calc(var(--md-rhythm) * 0.75);
     font-variant-numeric: var(--md-figures-text);
     text-align: start;
   }
@@ -470,7 +485,7 @@
     border-block-end: var(--md-hairline) solid var(--md-ink);
   }
 
-  .md :is(th, td) { padding-block: calc(var(--md-rhythm) * 0.36); padding-inline: 0 2ch; vertical-align: baseline; }
+  .md :is(th, td) { padding-block: calc(var(--md-rhythm) * 0.375); padding-inline: 0 2ch; vertical-align: baseline; }
   .md :is(th, td):last-child { padding-inline-end: 0; }
 
   .md tbody tr + tr :is(th, td) {
@@ -524,6 +539,7 @@
   }
   .md[data-md-theme="archive"] blockquote { border-inline-start-color: var(--md-rule); }
   .md blockquote > :first-child { margin-block-start: 0; }
+  .md blockquote > :last-child { margin-block-end: 0; }
   .md blockquote > * + * { margin-block-start: calc(var(--md-rhythm) * 0.6); }
 
   .md blockquote :is(cite, .md-attrib) {
@@ -614,6 +630,9 @@
   .md :is(.md-alert, div.note, div.tip, div.important, div.warning, div.caution) > * + * {
     margin-block-start: calc(var(--md-rhythm) * 0.4);
   }
+  /* No browser margin of the first or last paragraph collapses through the box. */
+  .md :is(.md-alert, div.note, div.tip, div.important, div.warning, div.caution) > :first-child { margin-block-start: 0; }
+  .md :is(.md-alert, div.note, div.tip, div.important, div.warning, div.caution) > :last-child { margin-block-end: 0; }
   .md :is(.md-alert-title, div.note > .title, div.tip > .title, div.important > .title, div.warning > .title, div.caution > .title) {
     font-weight: 650; font-size: 0.92em; color: var(--md-ink); letter-spacing: 0.005em;
   }
@@ -637,15 +656,20 @@
 @layer md.code-fallback {
 
   .md pre {
-    font-family: var(--md-face-mono); font-size: 0.85em; line-height: 1.5;
+    /* Four code lines to three text lines, so the text after a block lands
+       back on its register. */
+    font-family: var(--md-face-mono); font-size: 0.85em; line-height: calc(var(--md-rhythm) * 0.75);
     tab-size: 2; overflow-x: auto; white-space: pre;
     color: var(--md-ink);
-    padding-block: calc(var(--md-rhythm) * 0.6);
+    padding-block: calc(var(--md-rhythm) * 0.5);
     border-block: var(--md-hairline) solid var(--md-rule);
     background: none; margin: 0;
   }
   .md pre > code { font: inherit; background: none; padding: 0; border: 0; font-variant-ligatures: none; }
-  .md .sourceCode { margin-block: 0; }
+  /* The margin: 0 above also took the block space off a bare pre (GFM,
+     remark, markdown-it); give it back. Pandoc's div.sourceCode keeps the
+     space of the base layer. */
+  .md > * + pre { margin-block-start: var(--md-space-block); }
 
   .md--nocode pre, .md--nocode .sourceCode { display: none; }
   .md--nocode :not(pre) > code {
@@ -662,9 +686,6 @@
 
   /* Archive always keeps room for the numeral. */
   .md[data-md-theme="archive"] { padding-inline: max(6ch, calc((100% - var(--md-measure)) / 2)); }
-  @container md-host (min-width: 62rem) {
-    .md[data-md-theme="archive"] > :is(figure, .md-table-scroll, .md-code, pre, .sourceCode) { margin-inline: -6ch calc(var(--md-bleed) * -1); }
-  }
 
   /* Patina marginalia. Below 86rem the notes stay at the foot. A document
      without footnotes keeps the single centred column. */
@@ -678,7 +699,6 @@
     }
     .md:not([data-md-theme="archive"]):has(> .footnotes) > * { grid-column: 1; min-inline-size: 0; }
     .md:not([data-md-theme="archive"]):has(> .footnotes) > .runhead { grid-column: 1 / -1; }
-    .md:not([data-md-theme="archive"]):has(> .footnotes) > :is(figure, .md-table-scroll, .md-code, pre, .sourceCode) { margin-inline: 0; }
     .md:not([data-md-theme="archive"]):has(> .footnotes) > .footnotes {
       grid-column: 2; grid-row: 2 / span 800; align-self: start;
       margin: 0; padding: 0; border: 0;
@@ -701,11 +721,6 @@
   .md > .runhead .md-repo:hover { color: var(--md-ink); }
   .md > .runhead .github-button { visibility: hidden; }   /* the script replaces it with its iframe */
   .md > .runhead iframe { display: block; }
-
-  /* A compact table fits its content, so it stays on the text edge rather
-     than breaking into the margin. Declared last in the layout layer so it
-     also wins over Archive's bleed. */
-  .md .md-table-scroll:has(> table.md-table--compact) { margin-inline: 0; }
 }
 
 @layer md.print {

@@ -16,8 +16,8 @@
   .md {
     --md-code-bg: none;
     --md-code-size: 0.845em;
-    --md-code-leading: 1.55;
-    --md-code-pad: 0.9em;
+    --md-code-leading: calc(var(--md-rhythm) * 0.75);   /* four code lines to three text lines */
+    --md-code-pad: calc(var(--md-rhythm) * 0.5);
     --md-code-gutter: 3.5ch;
 
     --md-syn-text:    var(--md-ink);

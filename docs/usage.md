@@ -44,7 +44,7 @@ Variables, on the command line as `-V name` or `-V name=value`, or in the docume
 
 ## Images and diagrams
 
-Images need nothing. In a self-contained file (every review edition, or any page rendered with `--embed-resources`) Pandoc writes each image into the file, whether the Markdown names a local path or an `https` address, so what you send is complete. In a linked page the path stays as you wrote it and has to resolve from where the HTML ends up; `--resource-path` tells Pandoc where else to look, and `--embed-resources` removes the question. A paragraph holding only an image becomes a figure with its caption, `{width=60%}` sizes it, and a figure may break out of the column where the page has a margin to give.
+Images need nothing. In a self-contained file (every review edition, or any page rendered with `--embed-resources`) Pandoc writes each image into the file, whether the Markdown names a local path or an `https` address, so what you send is complete. In a linked page the path stays as you wrote it and has to resolve from where the HTML ends up; `--resource-path` tells Pandoc where else to look, and `--embed-resources` removes the question. A paragraph holding only an image becomes a figure with its caption, `{width=60%}` sizes it, and a figure, like code and tables, stays on the text edge. A block you wrap in `<div class="md-bleed">` takes up to `--md-bleed` (5rem) of the margin on both sides, never more than the page has.
 
 Diagrams are drawn when the page is rendered, not when it is opened. A fenced `mermaid` block goes through [mermaid-cli](https://github.com/mermaid-js/mermaid-cli) and arrives in the page as an SVG image, written into the HTML itself. The file stays one file, opens offline, gains a few kilobytes per diagram instead of a three-megabyte script, and the review edition still carries exactly one script.
 
@@ -160,6 +160,7 @@ Every text colour is at least 4.5 : 1 against the paper. The [specimen](../speci
 | `md-pull` | `blockquote` | Pull quote |
 | `md-runin` | `h4` | Run-in heading |
 | `md-code--numbered`, `md-code--wrap` | `pre` | Line numbers, soft wrap |
+| `md-bleed` | any block, e.g. a fenced div `::: md-bleed` | Takes up to `--md-bleed` (5rem) of each margin from 62rem, never more than the page has; everything else stays on the text edge |
 
 In Pandoc Markdown a class goes in braces after a heading (`#### Note {.md-runin}`) or at the end of a table caption (`: Caption {.md-table--compact}`); `-V md-class="md--indent"` sets classes on the whole document.
 

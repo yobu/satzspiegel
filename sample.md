@@ -110,10 +110,8 @@ The column is made by padding the container, not by capping each child. A `ch` r
   padding-inline: max(2ch, calc((100% - var(--md-measure)) / 2));
 }
 
-@container md-host (min-width: 62rem) {
-  .md > figure,
-  .md > pre { margin-inline: calc(var(--md-bleed) * -1); }
-}
+/* code, tables and figures keep the same left edge */
+.md > * + * { margin-block-start: var(--md-rhythm); }
 ```
 
 Rhythm as a function. Every vertical space in the set is a multiple of its return value.
