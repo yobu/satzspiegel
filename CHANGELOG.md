@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.2.0
+
+15 December 2026.
 
 - Code, tables and figures stay on the text edge. They used to bleed 5rem into both margins from 62rem, which added a second left edge, and between about 992 and 1044 px (or wider with the review sidebar open) the margin was narrower than the bleed, so a block started off the page and the page scrolled sideways. Only a block marked `md-bleed` leaves the column now, and never by more than the margin that is there.
 - Vertical space follows the heading order. A body `h1` (a part) has 4 lines above it instead of 1, and its first `h2` follows at 1 line instead of 2. A rule takes 1 line either side instead of 2, and a heading straight after it 1 line, so a rule between sections no longer leaves a five-line gap. The browser's own margins below headings and paragraphs no longer leak through: a heading is followed by its text at the designed half line (it was 0.74), and a code block after a paragraph has the full line a table has (it was 0.62).
